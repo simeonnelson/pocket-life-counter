@@ -553,7 +553,7 @@ document.addEventListener("click",e=>{
   else if(a==="fmt"){begin();const n=S.fmt===40?20:40;if(pristine()){S.life=n;S.duo.forEach(q=>q.life=n)}S.fmt=n}
   else if(a==="undo")return doUndo();
   else if(a==="new"){
-    if(conf){conf=false;clearTimeout(confT);newGame();autoT(true);tickT();setCycle()}
+    if(conf){conf=false;clearTimeout(confT);newGame();setCycle()}
     else{conf=true;clearTimeout(confT);confT=setTimeout(()=>{conf=false;render()},3000)}
   }
   save();render();
