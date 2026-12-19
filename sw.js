@@ -1,4 +1,4 @@
-const CACHE = "pocket-life-v1";
+const CACHE = "pocket-life-v2";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const isPage = req.mode === "navigate";
   if (isPage) {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put("index.html", copy));
       return res;
