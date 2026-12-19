@@ -611,6 +611,7 @@ document.addEventListener("click",e=>{
   else if(a==="mreset"){begin();S.match=[];logE({txt:"New match"});autoT(true);newGame(true);pops.m="match";mrAt=Date.now();buzz();setTimeout(render,1550)}
   else if(a==="logc"){begin();S.log=[]}
   else if(a==="roll"){audio();const n=+ds.v,v=n===2?(Math.random()<.5?"Heads":"Tails"):1+Math.floor(Math.random()*n);mroll={lab:n===2?"Coin flip":"D"+n,v,txt:""};beep([[660,.05]]);buzz()}
+  else if(a==="rolloff"&&S.mode===4){audio();let r,m;do{r=[0,1,2,3].map(()=>1+Math.floor(Math.random()*20));m=Math.max(...r)}while(r.filter(v=>v===m).length>1);const w=r.indexOf(m)+1;mroll={lab:"Who goes first",v:"P"+w,txt:r.map((v,i)=>`P${i+1}: ${v}`).join(" · ")+`. Player ${w} goes first.`};begin();logE({txt:`Roll-off: ${r.map((v,i)=>`P${i+1} ${v}`).join(", ")}. P${w} goes first`});beep([[523,.06],[784,.12]]);buzz()}
   else if(a==="rolloff"){audio();let x,y;do{x=1+Math.floor(Math.random()*20);y=1+Math.floor(Math.random()*20)}while(x===y);const w=x>y?1:2;mroll={lab:"Who goes first",v:`${x} - ${y}`,txt:`P1 rolled ${x}, P2 rolled ${y}. Player ${w} chooses to play or draw.`};begin();logE({txt:`Roll-off: P1 ${x}, P2 ${y}. P${w} chooses`});beep([[523,.06],[784,.12]]);buzz()}
   else if(a==="tmr"){if(tLeft()<=0){TM.xt=cl(TM.xt+1,0,5);saveT();buzz();beep([[660,.05]])}else{pops.m="timer";popAt=Date.now()}}
   else if(a==="ugo"){if(UP.run){UP.acc=uMs();UP.run=false}else{UP.run=true;UP.at=Date.now()}saveU()}
