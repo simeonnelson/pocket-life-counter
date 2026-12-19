@@ -187,20 +187,17 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .mr:first-child .room,.mr:last-child .room{max-width:60%}
 .card .room.nx{opacity:1;border-style:dashed}
 .card .room.on{opacity:1;background:var(--ink);color:var(--lcd);border-style:solid}
-.quad#dev{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
-.quad .qc{position:relative;min-width:0;min-height:0;container-type:size}
-.quad .s0{grid-area:2/1}.quad .s1{grid-area:1/1}.quad .s2{grid-area:1/3}.quad .s3{grid-area:2/3}
-.quad .qf{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;display:flex;align-items:stretch;gap:8px}
-.quad .qf.r90{transform:translate(-50%,-50%) rotate(90deg)}
-.quad .qf.rm90{transform:translate(-50%,-50%) rotate(-90deg)}
-.quad .qf .bez{flex:1;min-width:0;padding:6px 4% 8px;border-radius:8px 8px 22px 8px}
-.quad .ab.qab{flex:none;flex-direction:column;justify-content:center;gap:8px;transform:none;margin:0;padding:0}
+.quad .qrow{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 0}
+.qf{min-height:0;display:flex;flex-direction:column;gap:6px;position:relative}
+.qf.flip{transform:rotate(180deg)}
+.quad .bez{padding:6px 6% 8px;border-radius:8px 8px 22px 8px}
+.quad .ab.qab{transform:none;justify-content:center;gap:22px;margin:0;padding:2px 0 4px}
 .quad .ab.qab .a{transform:none}
-.quad .ab.qab span{gap:2px}
-.quad .ab.qab button{--b:min(46px,30cqw)}.quad .ab.qab em{font-size:10px}
-#dev.quad .mid{grid-area:1/2/3/3;height:auto;flex-direction:column;justify-content:center;gap:10px;border:0;border-inline:2px solid #0000001a;padding:0 6px}
-#dev.quad .mid button{padding:0 8px}
-.quad .scr{padding:3cqh 3cqw;gap:3cqh}
+.quad .ab.qab button{--b:46px}.quad .ab.qab em{font-size:11px}
+.quad .scr{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;container-type:size;overflow:hidden}
+.quad .n90 .scr{transform:translate(-50%,-50%) rotate(90deg)}.quad .flip.n90 .scr{transform:translate(-50%,-50%) rotate(-90deg)}
+.quad .nm90 .scr{transform:translate(-50%,-50%) rotate(-90deg)}.quad .flip.nm90 .scr{transform:translate(-50%,-50%) rotate(90deg)}
+.quad .scr{padding:6px 7px;gap:6px}
 .quad .scr .pc{min-width:30px;min-height:min(28px,22cqh);font-size:clamp(10px,8cqh,14px)}
 .quad .hd{font-size:clamp(10px,9cqh,15px)}
 .qg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2.5cqw}
@@ -431,8 +428,8 @@ const face=p=>`<section class="face${p?" flip":""}"><div class="bez"><div class=
 function shell(){
   clearInterval(cycT);pops={};
   if(S.mode===4){
-    const qf=(i,r)=>`<section class="qc s${i}"><div class="qf ${r}"><div class="bez"><div class="lcd" id="lcd${10+i}"><div class="scr" id="scr${10+i}" aria-live="polite"></div></div></div><div class="ab qab"><span class="a"><button data-c="a" data-p="${10+i}" aria-label="Player ${i+1} plus 1"></button><em>A +1</em></span><span><button data-c="b" data-p="${10+i}" aria-label="Player ${i+1} minus 1"></button><em>B -1</em></span></div></div></section>`;
-    app.innerHTML=`<main id="dev" class="duo quad">${qf(0,"r90")}${qf(1,"r90")}${qf(2,"rm90")}${qf(3,"rm90")}<div class="mid"></div><div class="pop" id="popm"></div></main>`;
+    const qf=(i,fl,r)=>`<section class="qf${fl?" flip":""} ${r}"><div class="bez"><div class="lcd" id="lcd${10+i}"><div class="scr" id="scr${10+i}" aria-live="polite"></div></div></div><div class="ab qab"><span><button data-c="b" data-p="${10+i}" aria-label="Player ${i+1} minus 1"></button><em>B -1</em></span><span class="a"><button data-c="a" data-p="${10+i}" aria-label="Player ${i+1} plus 1"></button><em>A +1</em></span></div></section>`;
+    app.innerHTML=`<main id="dev" class="duo quad"><div class="qrow">${qf(1,1,"n90")}${qf(2,1,"nm90")}</div><div class="mid"></div><div class="qrow">${qf(0,0,"n90")}${qf(3,0,"nm90")}</div><div class="pop" id="popm"></div></main>`;
     setCycle();
   }else if(S.mode===2){
     app.innerHTML=`<main id="dev" class="duo">${face(1)}<div class="mid"></div>${face(0)}<div class="pop" id="popm"></div></main>`;
@@ -531,7 +528,7 @@ document.addEventListener("pointerdown",e=>{
 document.addEventListener("pointerdown",e=>{
   const b=e.target.closest('.scr [data-k="life"],.scr [data-k$=":life"]');if(!b)return;
   e.preventDefault();
-  const r=b.getBoundingClientRect();let d=e.clientX<r.left+r.width/2?-1:1;if(b.closest(".flip"))d=-d;if(b.closest(".r90"))d=e.clientY<r.top+r.height/2?-1:1;if(b.closest(".rm90"))d=e.clientY>r.top+r.height/2?-1:1;
+  const r=b.getBoundingClientRect();let d=e.clientX<r.left+r.width/2?-1:1;if(b.closest(".flip"))d=-d;if(b.closest(".n90"))d=e.clientY<r.top+r.height/2?-1:1;if(b.closest(".nm90"))d=e.clientY>r.top+r.height/2?-1:1;
   const k=b.dataset.k,P=b.dataset.p===undefined?null:+b.dataset.p;
   setSel(P,k);begin();step(k,d);
 });
