@@ -187,20 +187,31 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .mr:first-child .room,.mr:last-child .room{max-width:60%}
 .card .room.nx{opacity:1;border-style:dashed}
 .card .room.on{opacity:1;background:var(--ink);color:var(--lcd);border-style:solid}
-.quad .qrow{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 0}
-.qf{min-height:0;display:flex;flex-direction:column;gap:6px;position:relative}
-.qf.flip{transform:rotate(180deg)}
-.quad .bez{padding:6px 6% 8px;border-radius:8px 8px 22px 8px}
-.quad .ab.qab{transform:none;justify-content:center;gap:22px;margin:0;padding:2px 0 4px}
+.quad#dev{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.quad .qc{position:relative;min-width:0;min-height:0;container-type:size}
+.quad .s0{grid-area:2/1}.quad .s1{grid-area:1/1}.quad .s2{grid-area:1/3}.quad .s3{grid-area:2/3}
+.quad .qf{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;display:flex;align-items:stretch;gap:8px}
+.quad .qf.r90{transform:translate(-50%,-50%) rotate(90deg)}
+.quad .qf.rm90{transform:translate(-50%,-50%) rotate(-90deg)}
+.quad .qf .bez{flex:1;min-width:0;padding:6px 4% 8px;border-radius:8px 8px 22px 8px}
+.quad .ab.qab{flex:none;flex-direction:column;justify-content:center;gap:8px;transform:none;margin:0;padding:0}
 .quad .ab.qab .a{transform:none}
-.quad .ab.qab button{--b:46px}.quad .ab.qab em{font-size:11px}
-.quad .scr{padding:3cqh 4cqw;gap:3cqh}
-.quad .scr .pc{min-width:30px;min-height:30px;font-size:clamp(10px,5cqw,14px)}
-.quad .hd{font-size:clamp(11px,5cqw,15px)}
-.quad .lab{font-size:clamp(10px,5cqw,15px)}
-.quad .big .num{font-size:min(36cqw,30cqh)}.quad .big .num.long{font-size:min(26cqw,24cqh)}
-.quad .row .num{font-size:min(9cqw,8cqh)}
-.quad .row{height:20cqh}
+.quad .ab.qab span{gap:2px}
+.quad .ab.qab button{--b:min(46px,30cqw)}.quad .ab.qab em{font-size:10px}
+#dev.quad .mid{grid-area:1/2/3/3;height:auto;flex-direction:column;justify-content:center;gap:10px;border:0;border-inline:2px solid #0000001a;padding:0 6px}
+#dev.quad .mid button{padding:0 8px}
+.quad .scr{padding:3cqh 3cqw;gap:3cqh}
+.quad .scr .pc{min-width:30px;min-height:min(28px,22cqh);font-size:clamp(10px,8cqh,14px)}
+.quad .hd{font-size:clamp(10px,9cqh,15px)}
+.qg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2.5cqw}
+.qg.solo1{grid-template-columns:minmax(0,1fr)}
+.qg .side{display:flex;flex-direction:column;gap:2cqh;min-height:0}
+.qg .side .cnt{flex:1;min-height:0;flex-direction:row;justify-content:space-between;align-items:center;padding:0 2cqw}
+.qg .side .lab{font-size:clamp(9px,8cqh,14px)}.qg .side .num{font-size:min(6cqw,13cqh)}
+.qg .side .dl{display:none}
+.quad .big .lab{font-size:clamp(9px,8cqh,14px)}
+.quad .big .num{font-size:min(20cqw,52cqh)}.quad .big .num.long{font-size:min(15cqw,40cqh)}
+.qg.solo1 .big .num{font-size:min(30cqw,60cqh)}
 @media(prefers-reduced-motion:reduce){.lcd{transition:none}.warn{animation:none}}
 </style>
 </head>
@@ -216,7 +227,7 @@ const TOK=[["Treasure",""],["Clue",""],["Food",""],["Blood",""],["Map",""],["Gol
 const PT=Object.fromEntries(TOK);
 const CYC=[[10,"10s"],[30,"30s"],[60,"1m"],[120,"2m"],[300,"5m"]];
 const TABS=["life","mana","tokens","dice","set"],TABN={life:"Life",mana:"Mana",tokens:"Tokens",dice:"Dice",set:"Setup"};
-const pl=(i,life=40,cols=["C"])=>({life,poison:0,cmd:0,cols:[...cols],room:null,nether:[],gv:"t",sel:"p"+i+":life"});
+const pl=(i,life=40,cols=["C"])=>({life,poison:0,cmd:0,tax:0,cols:[...cols],room:null,nether:[],gv:"t",sel:"p"+i+":life"});
 const ql=(i,life=40,cols=["C"])=>({life,cmd:[0,0,0],cols:[...cols],sel:"q"+i+":life"});
 const ROOMS=[["Secret Entrance","Entrance","Search your library for a basic land card, reveal it, put it into your hand"],["Forge","Forge","Put two +1/+1 counters on target creature"],["Lost Well","Lost Well","Scry 2"],["Trap!","Trap!","Target player loses 5 life"],["Arena","Arena","Goad target creature"],["Stash","Stash","Create a Treasure token"],["Archives","Archives","Draw a card"],["Catacombs","Catacombs","Create a 4/1 black Skeleton creature token with menace"],["Throne of the Dead Three","Throne","Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn"]];
 const ROWS=[[0],[1,2],[3,4,5],[6,7],[8]];
@@ -286,6 +297,7 @@ function step(k,d){
     const P=S.duo[+k[1]],f=k.slice(3),was=P[f];
     if(f==="life")P.life=cl(P.life+d,-999,999);
     else if(f==="poison")P.poison=cl(P.poison+d,0,99);
+    else if(f==="tax")P.tax=cl(P.tax+d,0,99);
     else if(f==="cmd"){const o=P.cmd,n=cl(o+d,0,99);P.cmd=n;if(S.auto)P.life=cl(P.life-(n-o),-999,999)}
     logChg(k,was,P[f]);
   }
@@ -335,18 +347,18 @@ function duoView(p){
   const P=S.duo[p],w=warn(P.life,P.poison,P.cmd),side=[];
   if(S.fmt===40)side.push(cnt(`p${p}:cmd`,"Cmd dmg",P.cmd,"",p));
   if(P.room!=null)side.push(`<button class="cnt dn" data-a="dun" data-p="${p}">${dunSvg(P.room)}<span class="lab">Dungeon</span><span class="rm">${ROOMS[P.room][1]}</span></button>`);
-  return `<div class="hd"><span class="tg"><button class="pc" data-a="pcol" data-hold="col" data-p="${p}" aria-label="Deck colours, hold to pick">${P.cols.join("")}</button><button class="pc ic${S.mon===p?" on":""}" data-a="mon" data-p="${p}" aria-pressed="${S.mon===p}" aria-label="Monarch" title="Monarch">${CROWN}</button><button class="pc${S.ini===p?" on":""}" data-a="ini" data-hold="dun" data-p="${p}" aria-pressed="${S.ini===p}" aria-label="Initiative, hold for dungeon">Initiative</button><button class="pc${S.storm?" on":""}" data-a="storm" data-hold="storm" data-p="${p}" aria-label="Storm count ${S.storm}, tap to add, hold for options"><small>Storm</small>${S.storm}</button>${(()=>{const nv=P.gv==="n",n=(nv?P.nether:S.goyf).length;return `<button class="pc" data-a="goyfpop" data-p="${p}" aria-label="${nv?"Nethergoyf":"Tarmogoyf"} ${n}/${n+1}"><small>${nv?"Nthr":"Goyf"}</small>${n}/${n+1}</button>`})()}</span></div>
+  return `<div class="hd"><span class="tg"><button class="pc" data-a="pcol" data-hold="col" data-p="${p}" aria-label="Deck colours, hold to pick">${P.cols.join("")}</button>${S.fmt===40?`<button class="pc${P.tax?" on":""}" data-a="tax" data-hold="tax" data-p="${p}" aria-label="Commander tax ${P.tax*2}, tap after each cast, hold for options"><small>Tax</small>+${P.tax*2}</button><button class="pc${P.poison?" on":""}" data-a="psn" data-hold="psn" data-p="${p}" aria-label="Poison ${P.poison}, tap to add, hold for options"><small>Poison</small>${P.poison}</button>`:`<button class="pc ic${S.mon===p?" on":""}" data-a="mon" data-p="${p}" aria-pressed="${S.mon===p}" aria-label="Monarch" title="Monarch">${CROWN}</button><button class="pc${S.ini===p?" on":""}" data-a="ini" data-hold="dun" data-p="${p}" aria-pressed="${S.ini===p}" aria-label="Initiative, hold for dungeon">Initiative</button>`}<button class="pc${S.storm?" on":""}" data-a="storm" data-hold="storm" data-p="${p}" aria-label="Storm count ${S.storm}, tap to add, hold for options"><small>Storm</small>${S.storm}</button>${(()=>{const nv=P.gv==="n",n=(nv?P.nether:S.goyf).length;return `<button class="pc" data-a="goyfpop" data-p="${p}" aria-label="${nv?"Nethergoyf":"Tarmogoyf"} ${n}/${n+1}"><small>${nv?"Nthr":"Goyf"}</small>${n}/${n+1}</button>`})()}</span></div>
     <div class="dg${side.length?"":" solo1"}">${cnt(`p${p}:life`,w?`<span class="warn">${w}</span>`:"Life",P.life,"big",p)}${side.length?`<div class="side">${side.join("")}</div>`:""}</div>`;
 }
 const pk=p=>p==null?"s":p;
+function to4(){if(S.quad.every(q=>q.cmd.every(z=>z===0)&&[20,30,40].includes(q.life))){S.f4=40;S.quad.forEach(q=>q.life=40)}}
 function quadView(i){
   const p=10+i,Q=S.quad[i],opp=[0,1,2,3].filter(j=>j!==i),w=Q.life<=0?"Defeated":S.f4===40&&Q.cmd.some(v=>v>=21)?"Cmd 21":"";
   return `<div class="hd"><span class="tg"><button class="pc" data-a="qcol" data-p="${p}" aria-label="Screen colour">${Q.cols.join("")}</button><button class="pc ic${S.mon===p?" on":""}" data-a="mon" data-p="${p}" aria-pressed="${S.mon===p}" aria-label="Monarch">${CROWN}</button></span><span class="dim">P${i+1}</span></div>
-    ${cnt(`q${i}:life`,w?`<span class="warn">${w}</span>`:"Life",Q.life,"big",p)}
-    ${S.f4===40?`<div class="row">${opp.map((o,j)=>cnt(`q${i}:c${j}`,"P"+(o+1),Q.cmd[j],"",p)).join("")}</div>`:""}`;
+    <div class="qg${S.f4===40?"":" solo1"}">${cnt(`q${i}:life`,w?`<span class="warn">${w}</span>`:"Life",Q.life,"big",p)}${S.f4===40?`<div class="side">${opp.map((o,j)=>cnt(`q${i}:c${j}`,"P"+(o+1),Q.cmd[j],"",p)).join("")}</div>`:""}</div>`;
 }
 const hhmm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-const LBL={life:"life",poison:"poison",cmd:"cmd dmg"};
+const LBL={life:"life",poison:"poison",cmd:"cmd dmg",tax:"cmdr casts"};
 function logLine(e){if(e.txt)return esc(e.txt);const f=e.k.slice(3),d=e.b-e.a;return `P${+e.k[1]+1} ${LBL[f]||f} ${e.a} → ${e.b} <span class="dim">(${d>0?"+":""}${d})</span>`}
 let phq="";
 function mPop(t){
@@ -389,6 +401,9 @@ function popHTML(p){
   if(t==="menu")return `<div class="card" ${st} role="dialog" aria-label="Menu"><div class="ch"><span>Menu</span><button data-a="popx" ${dp}>Close</button></div>
     <div class="ml"><button data-a="fmt" ${dp}>Format: ${S.fmt===40?"Commander 40":"7PH 20"}</button><button data-a="new" ${dp}>${conf?"Tap again to reset":"New game"}</button><button data-a="mode1" ${dp}>Switch to 1 player</button><button data-a="mode" data-v="4" ${dp}>Switch to 4 players</button></div>
     <div class="ht">${pristine()?"":"A format change applies on the next new game."}</div></div>`;
+  if(t==="tax"||t==="psn"){const q=S.duo[p],tx=t==="tax",k=`p${p}:${tx?"tax":"poison"}`;return `<div class="card" ${st} role="dialog" aria-label="${tx?"Commander tax":"Poison"}"><div class="ch"><span>${tx?"Commander tax":"Poison counters"}</span><button data-a="popx" ${dp}>Done</button></div>
+    <div class="bn">${tx?"+"+q.tax*2:q.poison}</div><div class="ht">${tx?`Cast from the command zone ${q.tax} time${q.tax===1?"":"s"}. Next cast costs ${q.tax*2} more.`:"Ten poison counters and you lose."}</div>
+    <div class="g3"><button data-a="cstep" data-k2="${k}" data-v="-1" ${dp}>-1</button><button data-a="cstep" data-k2="${k}" data-v="1" ${dp}>+1</button><button data-a="cstep" data-k2="${k}" data-v="0" ${dp}>Reset</button></div></div>`}
   if(t==="storm")return `<div class="card" ${st} role="dialog" aria-label="Storm count"><div class="ch"><span>Storm count</span><button data-a="popx" ${dp}>Done</button></div>
     <div class="bn">${S.storm}</div><div class="ht">Spells cast this turn, by everyone.</div>
     <div class="g3"><button data-a="stormd" data-v="-1" ${dp}>-1</button><button data-a="stormd" data-v="1" ${dp}>+1</button><button data-a="stormr" ${dp}>New turn</button></div></div>`;
@@ -416,8 +431,8 @@ const face=p=>`<section class="face${p?" flip":""}"><div class="bez"><div class=
 function shell(){
   clearInterval(cycT);pops={};
   if(S.mode===4){
-    const qf=(i,fl)=>`<section class="qf${fl?" flip":""}"><div class="bez"><div class="lcd" id="lcd${10+i}"><div class="scr" id="scr${10+i}" aria-live="polite"></div></div></div><div class="ab qab"><span><button data-c="b" data-p="${10+i}" aria-label="Player ${i+1} minus 1"></button><em>B -1</em></span><span class="a"><button data-c="a" data-p="${10+i}" aria-label="Player ${i+1} plus 1"></button><em>A +1</em></span></div></section>`;
-    app.innerHTML=`<main id="dev" class="duo quad"><div class="qrow">${qf(3,1)}${qf(2,1)}</div><div class="mid"></div><div class="qrow">${qf(0,0)}${qf(1,0)}</div><div class="pop" id="popm"></div></main>`;
+    const qf=(i,r)=>`<section class="qc s${i}"><div class="qf ${r}"><div class="bez"><div class="lcd" id="lcd${10+i}"><div class="scr" id="scr${10+i}" aria-live="polite"></div></div></div><div class="ab qab"><span class="a"><button data-c="a" data-p="${10+i}" aria-label="Player ${i+1} plus 1"></button><em>A +1</em></span><span><button data-c="b" data-p="${10+i}" aria-label="Player ${i+1} minus 1"></button><em>B -1</em></span></div></div></section>`;
+    app.innerHTML=`<main id="dev" class="duo quad">${qf(0,"r90")}${qf(1,"r90")}${qf(2,"rm90")}${qf(3,"rm90")}<div class="mid"></div><div class="pop" id="popm"></div></main>`;
     setCycle();
   }else if(S.mode===2){
     app.innerHTML=`<main id="dev" class="duo">${face(1)}<div class="mid"></div>${face(0)}<div class="pop" id="popm"></div></main>`;
@@ -516,7 +531,7 @@ document.addEventListener("pointerdown",e=>{
 document.addEventListener("pointerdown",e=>{
   const b=e.target.closest('.scr [data-k="life"],.scr [data-k$=":life"]');if(!b)return;
   e.preventDefault();
-  const r=b.getBoundingClientRect();let d=e.clientX<r.left+r.width/2?-1:1;if(b.closest(".flip"))d=-d;
+  const r=b.getBoundingClientRect();let d=e.clientX<r.left+r.width/2?-1:1;if(b.closest(".flip"))d=-d;if(b.closest(".r90"))d=e.clientY<r.top+r.height/2?-1:1;if(b.closest(".rm90"))d=e.clientY>r.top+r.height/2?-1:1;
   const k=b.dataset.k,P=b.dataset.p===undefined?null:+b.dataset.p;
   setSel(P,k);begin();step(k,d);
 });
@@ -542,7 +557,7 @@ document.addEventListener("click",e=>{
   if(ds.k){setSel(P,ds.k);if(ds.k.startsWith("d:"))doRoll(+ds.k.slice(2));save();return render()}
   if(ds.o){
     const v=ds.v,o=ds.o;begin();
-    if(o==="mode"){S.mode=+v;save();return shell()}
+    if(o==="mode"){S.mode=+v;if(S.mode===4)to4();save();return shell()}
     if(o==="fmt"){const n=+v;if(pristine()){S.life=n;S.duo.forEach(q=>q.life=n)}S.fmt=n}
     else if(o==="auto")S.auto=v==="1";
     else if(o==="cyc"){S.cyc=+v;setCycle()}
@@ -567,7 +582,9 @@ document.addEventListener("click",e=>{
   else if(a==="mon"){begin();S.mon=S.mon===P?null:P;logE({txt:S.mon==null?"Monarch cleared":`P${P>=10?P-9:P+1} became the monarch`})}
   else if(a==="qcol"){begin();const q=S.quad[P-10];q.cols=[MANA[(MANA.indexOf(q.cols[0])+1)%MANA.length]];setCycle()}
   else if(a==="f4"){begin();const v=+ds.v;if(S.quad.every(q=>q.cmd.every(z=>z===0)&&[20,30,40].includes(q.life)))S.quad.forEach(q=>q.life=v);S.f4=v}
-  else if(a==="mode"){begin();S.mode=+ds.v;save();return shell()}
+  else if(a==="mode"){begin();S.mode=+ds.v;if(S.mode===4)to4();save();return shell()}
+  else if(a==="tax"||a==="psn"){begin();return step(`p${P}:${a==="tax"?"tax":"poison"}`,1)}
+  else if(a==="cstep"){const k=ds.k2,q=S.duo[+k[1]],f=k.slice(3),d=+ds.v||-q[f];if(!d)return;begin();return step(k,d)}
   else if(a==="storm"){begin();S.storm=cl(S.storm+1,0,999);buzz()}
   else if(a==="stormd"){begin();S.storm=cl(S.storm+(+ds.v),0,999)}
   else if(a==="stormr"){begin();S.storm=0}
