@@ -173,6 +173,7 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .pop{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:8px;background:#20202a66}
 .pop:empty{display:none}
 .card{width:min(100%,380px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--lcd);color:var(--ink);border:3px solid var(--ink);border-radius:4px;box-shadow:0 10px 30px #0007;font:700 13px Silkscreen,monospace}
+.card button:active,.card button.on{background:var(--ink);color:var(--lcd)}
 .card button{font:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:3px;cursor:pointer;min-height:40px;padding:0 10px}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -369,7 +370,7 @@ function quadView(i){
 const hhmm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const LBL={life:"life",poison:"poison",cmd:"cmd dmg",tax:"cmdr casts"};
 function logLine(e){if(e.txt)return esc(e.txt);const f=e.k.slice(3),d=e.b-e.a;return `P${+e.k[1]+1} ${LBL[f]||f} ${e.a} → ${e.b} <span class="dim">(${d>0?"+":""}${d})</span>`}
-let phq="";
+let phq="",mrAt=0;
 function mPop(t){
   const cls=`style="--lcd:${COLS.C[0]};--ink:${COLS.C[1]}"`,x='<button data-a="popx" data-p="m">Close</button>';
   if(t==="match"){const ms=mScore();return `<div class="card" ${cls} role="dialog" aria-label="Match"><div class="ch"><span>Match · best of 3</span>${x}</div>
@@ -377,7 +378,7 @@ function mPop(t){
     <div class="gl">${S.match.length?S.match.map((v,i)=>`<div>Game ${i+1}: ${v==="d"?"Draw":"Player "+(+v+1)}</div>`).join(""):'<div class="dim">No games finished yet.</div>'}</div>
     ${ms.over?`<div class="ht"><b>${ms.win==null?"Match drawn.":`Player ${ms.win+1} wins the match ${ms.w[ms.win]}-${ms.w[1-ms.win]}.`}</b></div>`:`<div class="ht">Who won game ${gameNo()}? This records it and resets life for the next game.</div>
     <div class="g3"><button data-a="win" data-v="0" data-p="m">Player 1</button><button data-a="win" data-v="1" data-p="m">Player 2</button><button data-a="win" data-v="d" data-p="m">Draw</button></div>`}
-    <div class="ch"><span></span><button data-a="mreset" data-p="m">New match</button></div></div>`}
+    <div class="ch"><span></span><button class="${Date.now()-mrAt<1500?"on":""}" data-a="mreset" data-p="m">${Date.now()-mrAt<1500?"Match reset":"New match"}</button></div></div>`}
   if(t==="menu4"){const qp=S.quad.every(q=>q.cmd.every(v=>v===0)&&[20,30,40].includes(q.life));return `<div class="card" ${cls} role="dialog" aria-label="Menu"><div class="ch"><span>4 player menu</span>${x}</div>
     <div class="ht">Starting life ${qp?"":"(applies on new game)"}</div>
     <div class="g3">${[40,30,20].map(v=>`<button class="${S.f4===v?"on":""}" data-a="f4" data-v="${v}" data-p="m" aria-pressed="${S.f4===v}">${v}${v===40?" Cmdr":v===20?" 7PH":""}</button>`).join("")}</div>
@@ -607,7 +608,7 @@ document.addEventListener("click",e=>{
   else if(a==="gv"){S.duo[P].gv=ds.v==="n"?"n":"t"}
   else if(a==="mpop"){pops.m=ds.v;popAt=Date.now()}
   else if(a==="win"){begin();const n=gameNo(),v=ds.v;S.match.push(v);logE({txt:v==="d"?`Game ${n} drawn`:`P${+v+1} won game ${n}`});const ms=mScore();if(ms.over)logE({txt:ms.win==null?"Match drawn":`P${ms.win+1} won the match ${ms.w[ms.win]}-${ms.w[1-ms.win]}`});newGame(true);pops.m="match"}
-  else if(a==="mreset"){begin();S.match=[];logE({txt:"New match"});autoT(true);newGame(true);pops.m="match"}
+  else if(a==="mreset"){begin();S.match=[];logE({txt:"New match"});autoT(true);newGame(true);pops.m="match";mrAt=Date.now();buzz();setTimeout(render,1550)}
   else if(a==="logc"){begin();S.log=[]}
   else if(a==="roll"){audio();const n=+ds.v,v=n===2?(Math.random()<.5?"Heads":"Tails"):1+Math.floor(Math.random()*n);mroll={lab:n===2?"Coin flip":"D"+n,v,txt:""};beep([[660,.05]]);buzz()}
   else if(a==="rolloff"){audio();let x,y;do{x=1+Math.floor(Math.random()*20);y=1+Math.floor(Math.random()*20)}while(x===y);const w=x>y?1:2;mroll={lab:"Who goes first",v:`${x} - ${y}`,txt:`P1 rolled ${x}, P2 rolled ${y}. Player ${w} chooses to play or draw.`};begin();logE({txt:`Roll-off: P1 ${x}, P2 ${y}. P${w} chooses`});beep([[523,.06],[784,.12]]);buzz()}
@@ -646,7 +647,7 @@ addEventListener("keydown",e=>{
 function start(d){
   let s=d&&typeof d.life==="number"?d:null;
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
-  S=norm(s);S.m3=1;S.m4=1;S.mode=2;if(S.fmt!==20&&pristine()){S.fmt=20;S.life=20;S.duo.forEach(q=>q.life=20)}
+  S=norm(s);S.m3=1;S.m4=1;S.mode=2;S.cols=["C"];S.duo.forEach(q=>q.cols=["C"]);S.quad.forEach(q=>q.cols=["C"]);if(S.fmt!==20&&pristine()){S.fmt=20;S.life=20;S.duo.forEach(q=>q.life=20)}
   window.claude?.hot?.snapshot?.(()=>S);
   shell();
 }
