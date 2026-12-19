@@ -477,6 +477,14 @@ document.addEventListener("pointerdown",e=>{
   const [d,k]=r;begin();step(k,d);
   const rep=()=>{step(k,d);h.t=setTimeout(rep,85)};h.t=setTimeout(rep,450);
 });
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest('.scr [data-k="life"],.scr [data-k$=":life"]');if(!b)return;
+  e.preventDefault();
+  const r=b.getBoundingClientRect();let d=e.clientX<r.left+r.width/2?-1:1;if(b.closest(".flip"))d=-d;
+  const k=b.dataset.k,P=b.dataset.p===undefined?null:+b.dataset.p;
+  setSel(P,k);begin();step(k,d);
+  const h=holds[e.pointerId]={b,t:0};const rep=()=>{step(k,d);h.t=setTimeout(rep,85)};h.t=setTimeout(rep,450);
+});
 const rel=e=>{const h=holds[e.pointerId];if(!h)return;clearTimeout(h.t);h.b.classList.remove("on");delete holds[e.pointerId]};
 addEventListener("pointerup",rel);addEventListener("pointercancel",rel);
 document.addEventListener("pointerdown",e=>{
