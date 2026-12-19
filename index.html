@@ -154,7 +154,7 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .gl{font-weight:400;line-height:1.5}
 .card .cb button{font-size:12px}.card .rl{font-size:12px;text-align:left}.card .rl.on{background:var(--ink);color:var(--lcd)}
 .mid button.ic{display:grid;place-items:center;padding:0 9px}.mid button.ic svg{width:16px;height:16px}
-#tmr{min-width:58px;font-variant-numeric:tabular-nums}#tmr.tr{background:#3d3f4a}#tmr.tw{background:#c8324f;animation:blink 1s steps(1) infinite}
+#tmr,#tup{min-width:58px;font-variant-numeric:tabular-nums}#tup.tr{background:#3d3f4a}#tmr{min-width:58px;font-variant-numeric:tabular-nums}#tmr.tr{background:#3d3f4a}#tmr.tw{background:#c8324f;animation:blink 1s steps(1) infinite}
 .card button:disabled{opacity:.4}
 #boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(180deg,#d8d4cc,#cdc9c1 40%,#bab6ae);transition:opacity .4s}
 #boot.out{opacity:0;pointer-events:none}
@@ -193,7 +193,9 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .quad .bez{padding:6px 6% 8px;border-radius:8px 8px 22px 8px}
 .quad .ab.qab{transform:none;justify-content:center;gap:22px;margin:0;padding:2px 0 4px}
 .quad .ab.qab .a{transform:none}
-.quad .ab.qab button{--b:46px}.quad .ab.qab em{font-size:11px}
+.quad .ab.qab button{--b:46px}.quad .ab.qab em{font-size:11px;writing-mode:vertical-rl;white-space:nowrap}
+.quad .nm90 .qab em,.quad .flip.n90 .qab em{transform:rotate(180deg)}.quad .flip.nm90 .qab em{transform:none}
+.quad .ab.qab span{flex-direction:row;gap:5px}
 .quad .scr{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;container-type:size;overflow:hidden}
 .quad .n90 .scr{transform:translate(-50%,-50%) rotate(90deg)}.quad .flip.n90 .scr{transform:translate(-50%,-50%) rotate(-90deg)}
 .quad .nm90 .scr{transform:translate(-50%,-50%) rotate(-90deg)}.quad .flip.nm90 .scr{transform:translate(-50%,-50%) rotate(90deg)}
@@ -209,8 +211,8 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .qg .side .lab{font-size:clamp(8px,6.5cqh,12px)}.qg .side .num{font-size:min(4.5cqw,10cqh)}
 .qg .side .dl{display:none}
 .quad .big .lab{font-size:clamp(9px,8cqh,14px)}
-.quad .big .num{font-size:min(28cqw,58cqh)}.quad .big .num.long{font-size:min(20cqw,46cqh)}
-.qg.solo1 .big .num{font-size:min(30cqw,60cqh)}
+.quad .big .num{font-size:min(calc((100vw - 56px)*.16),50cqh,32cqw)}.quad .big .num.long{font-size:min(calc((100vw - 56px)*.12),40cqh,24cqw)}
+
 @media(prefers-reduced-motion:reduce){.lcd{transition:none}.warn{animation:none}}
 </style>
 </head>
@@ -252,6 +254,12 @@ function tickT(){const ms=tLeft(),el=$("#tmr");if(el){el.textContent=fmtT(ms);el
 function autoT(force){if(force){TM.left=TM.len;TM.xt=0;TM.run=false}if(!TM.run&&TM.left===TM.len){TM.run=true;TM.end=Date.now()+TM.len;TM.beeped=false;saveT()}}
 autoT();
 setInterval(tickT,1000);
+let UP=(()=>{try{const u=JSON.parse(localStorage.getItem("pocketlife.up"));if(u&&typeof u.acc==="number")return u}catch(e){}return {run:false,at:0,acc:0}})();
+const saveU=()=>{try{localStorage.setItem("pocketlife.up",JSON.stringify(UP))}catch(e){}};
+const uMs=()=>UP.acc+(UP.run?Date.now()-UP.at:0);
+const fmtU=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=n=>String(n).padStart(2,"0");return (h?h+":"+p(m):p(m))+":"+p(s%60)};
+function autoU(reset){if(reset){UP={run:false,at:0,acc:0}}if(!UP.run&&UP.acc===0){UP.run=true;UP.at=Date.now();saveU()}}
+setInterval(()=>{const t=fmtU(uMs());const a=document.getElementById("tup");if(a)a.textContent=t;const b=document.getElementById("ubig");if(b)b.textContent=t},1000);
 const togCol=(arr,v)=>{if(v==="C")return["C"];let c=arr.filter(x=>x!=="C");c=c.includes(v)?c.filter(x=>x!==v):[...c,v];c.sort((x,y)=>MANA.indexOf(x)-MANA.indexOf(y));return c.length?c:["C"]};
 const def=()=>({mode:2,m3:1,m4:1,f4:40,quad:[0,1,2,3].map(i=>ql(i,40)),mon:null,ini:null,storm:0,goyf:[],match:[],log:[],php:[],phrl:false,fmt:20,life:20,poison:0,cmd:[0,0,0],auto:true,cols:["C"],cyc:30,mana:{W:0,U:0,B:0,R:0,G:0,C:0},tok:[],tab:"life",sel:{life:"life",mana:"m:C",tokens:null,dice:"d:20"},dice:[],duo:[pl(0,20),pl(1,20)]});
 const $=s=>document.querySelector(s);
@@ -378,6 +386,9 @@ function mPop(t){
     <div class="bn ${String(mroll.v??"").length>3?"sc":""}">${mroll.v??"--"}</div><div class="ht">${mroll.txt||(mroll.lab?mroll.lab:"Roll a die, flip a coin, or roll off to see who chooses play or draw.")}</div>
     <div class="g3"><button data-a="roll" data-v="6" data-p="m">D6</button><button data-a="roll" data-v="20" data-p="m">D20</button><button data-a="roll" data-v="2" data-p="m">Coin</button></div>
     <button class="rl" data-a="rolloff" data-p="m">Who goes first? Roll off</button></div>`;
+  if(t==="up")return `<div class="card" ${cls} role="dialog" aria-label="Game clock"><div class="ch"><span>Game clock</span>${x}</div>
+    <div class="bn" id="ubig">${fmtU(uMs())}</div><div class="ht">How long this game has been going. New game starts it again from 00:00.</div>
+    <div class="g2"><button data-a="ugo" data-p="m">${UP.run?"Pause":"Resume"}</button><button data-a="urs" data-p="m">Reset</button></div></div>`;
   if(t==="timer"){const ms=tLeft(),over=ms<=0;return `<div class="card" ${cls} role="dialog" aria-label="Round timer"><div class="ch"><span>Round timer · ${TM.len/60000} min</span>${x}</div>
     <div class="bn" id="tbig">${fmtT(ms)}</div>
     ${over?`<div class="ht"><b>Time is up.</b> Extra turns: ${TM.xt} of 5</div><div class="g3"><button data-a="txt" data-v="-1" data-p="m">-1 turn</button><button data-a="txt" data-v="1" data-p="m">+1 turn</button><button data-a="trs" data-p="m">Reset</button></div>`
@@ -432,6 +443,7 @@ const face=p=>`<section class="face${p?" flip":""}"><div class="bez"><div class=
 function shell(){
   clearInterval(cycT);pops={};
   if(S.mode===4){
+    autoU();
     const qf=(i,fl,r)=>`<section class="qf${fl?" flip":""} ${r}"><div class="bez"><div class="lcd" id="lcd${10+i}"><div class="scr" id="scr${10+i}" aria-live="polite"></div></div></div><div class="ab qab"><span><button data-c="b" data-p="${10+i}" aria-label="Player ${i+1} minus 1"></button><em>B -1</em></span><span class="a"><button data-c="a" data-p="${10+i}" aria-label="Player ${i+1} plus 1"></button><em>A +1</em></span></div></section>`;
     app.innerHTML=`<main id="dev" class="duo quad"><div class="qrow">${qf(1,1,"n90")}${qf(2,1,"nm90")}</div><div class="mid"></div><div class="qrow">${qf(0,0,"n90")}${qf(3,0,"nm90")}</div><div class="pop" id="popm"></div></main>`;
     setCycle();
@@ -461,7 +473,7 @@ function render(){
   }
   (S.mode===2?[0,1,"m"]:S.mode===4?["m"]:[null]).forEach(p=>{const el=$(p==null?"#pop":"#pop"+p);if(!el)return;const sc=el.querySelector(".phl,.lg")?.scrollTop||0;el.innerHTML=popHTML(p);const n=el.querySelector(".phl,.lg");if(n)n.scrollTop=sc});
   phFilter();
-  const m4=$(".quad .mid");if(m4)m4.innerHTML=`<button data-a="mpop" data-v="menu4" data-p="m">Menu</button><button data-a="undo" data-p="m"${undo.length?"":" disabled"}>Undo</button><button class="ic" data-a="mpop" data-v="dice" data-p="m" aria-label="Dice">${DIE}</button><button id="tmr" data-a="mpop" data-v="timer" data-p="m" aria-label="Round timer">${fmtT(tLeft())}</button>`;
+  const m4=$(".quad .mid");if(m4)m4.innerHTML=`<button data-a="mpop" data-v="menu4" data-p="m">Menu</button><button data-a="undo" data-p="m"${undo.length?"":" disabled"}>Undo</button><button class="ic" data-a="mpop" data-v="dice" data-p="m" aria-label="Dice">${DIE}</button><button id="tup" class="${UP.run?"tr":""}" data-a="mpop" data-v="up" data-p="m" aria-label="Game clock">${fmtU(uMs())}</button>`;
   const mid=$(".duo:not(.quad) .mid");if(mid){const ms=mScore(),pip=i=>[0,1].map(j=>`<i class="${ms.w[i]>j?"on":""}"></i>`).join("");mid.innerHTML=`<button class="mm" data-a="mpop" data-v="match" data-p="m" aria-label="Match score, Player 1 ${ms.w[0]}, Player 2 ${ms.w[1]}"><span class="pips">${pip(1)}</span><span>${ms.over?"Over":"G"+gameNo()}</span><span class="pips">${pip(0)}</span></button><button data-a="mpop" data-v="log" data-p="m">Log</button><button data-a="mpop" data-v="7ph" data-p="m">7PH</button><button class="ic" data-a="mpop" data-v="dice" data-p="m" aria-label="Dice">${DIE}</button><button id="tmr" data-a="mpop" data-v="timer" data-p="m" aria-label="Round timer">${fmtT(tLeft())}</button>`;tickT()}
   paint();
   document.querySelectorAll("[data-c]").forEach(b=>{
@@ -599,6 +611,8 @@ document.addEventListener("click",e=>{
   else if(a==="logc"){begin();S.log=[]}
   else if(a==="roll"){audio();const n=+ds.v,v=n===2?(Math.random()<.5?"Heads":"Tails"):1+Math.floor(Math.random()*n);mroll={lab:n===2?"Coin flip":"D"+n,v,txt:""};beep([[660,.05]]);buzz()}
   else if(a==="rolloff"){audio();let x,y;do{x=1+Math.floor(Math.random()*20);y=1+Math.floor(Math.random()*20)}while(x===y);const w=x>y?1:2;mroll={lab:"Who goes first",v:`${x} - ${y}`,txt:`P1 rolled ${x}, P2 rolled ${y}. Player ${w} chooses to play or draw.`};begin();logE({txt:`Roll-off: P1 ${x}, P2 ${y}. P${w} chooses`});beep([[523,.06],[784,.12]]);buzz()}
+  else if(a==="ugo"){if(UP.run){UP.acc=uMs();UP.run=false}else{UP.run=true;UP.at=Date.now()}saveU()}
+  else if(a==="urs"){UP={run:false,at:0,acc:0};saveU()}
   else if(a==="tgo"){audio();if(TM.run){TM.left=Math.max(0,TM.end-Date.now());TM.run=false}else{if(TM.left<=0)return;TM.run=true;TM.end=Date.now()+TM.left;TM.beeped=false}saveT()}
   else if(a==="trs"){TM.run=false;TM.left=TM.len;TM.xt=0;TM.beeped=false;saveT()}
   else if(a==="tlen"){if(!TM.run){TM.len=cl(TM.len+(+ds.v)*60000,5*60000,120*60000);TM.left=TM.len;TM.xt=0;TM.beeped=false;saveT()}}
@@ -612,7 +626,7 @@ document.addEventListener("click",e=>{
   else if(a==="fmt"){begin();const n=S.fmt===40?20:40;if(pristine()){S.life=n;S.duo.forEach(q=>q.life=n)}S.fmt=n}
   else if(a==="undo")return doUndo();
   else if(a==="new"){
-    if(conf){conf=false;clearTimeout(confT);newGame();setCycle()}
+    if(conf){conf=false;clearTimeout(confT);newGame();setCycle();if(S.mode===4)autoU(true)}
     else{conf=true;clearTimeout(confT);confT=setTimeout(()=>{conf=false;render()},3000)}
   }
   save();render();
