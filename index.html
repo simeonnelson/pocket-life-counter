@@ -475,7 +475,7 @@ function render(){
   (S.mode===2?[0,1,"m"]:S.mode===4?["m"]:[null]).forEach(p=>{const el=$(p==null?"#pop":"#pop"+p);if(!el)return;const sc=el.querySelector(".phl,.lg")?.scrollTop||0;el.innerHTML=popHTML(p);const n=el.querySelector(".phl,.lg");if(n)n.scrollTop=sc});
   phFilter();
   const m4=$(".quad .mid");if(m4)m4.innerHTML=`<button data-a="mpop" data-v="menu4" data-p="m">Menu</button><button data-a="undo" data-p="m"${undo.length?"":" disabled"}>Undo</button><button class="ic" data-a="mpop" data-v="dice" data-p="m" aria-label="Dice">${DIE}</button><button id="tup" class="${UP.run?"tr":""}" data-a="mpop" data-v="up" data-p="m" aria-label="Game clock">${fmtU(uMs())}</button>`;
-  const mid=$(".duo:not(.quad) .mid");if(mid){const ms=mScore(),pip=i=>[0,1].map(j=>`<i class="${ms.w[i]>j?"on":""}"></i>`).join("");mid.innerHTML=`<button class="mm" data-a="mpop" data-v="match" data-p="m" aria-label="Match score, Player 1 ${ms.w[0]}, Player 2 ${ms.w[1]}"><span class="pips">${pip(1)}</span><span>${ms.over?"Over":"G"+gameNo()}</span><span class="pips">${pip(0)}</span></button><button data-a="mpop" data-v="log" data-p="m">Log</button><button data-a="mpop" data-v="7ph" data-p="m">7PH</button><button class="ic" data-a="mpop" data-v="dice" data-p="m" aria-label="Dice">${DIE}</button><button id="tmr" data-a="mpop" data-v="timer" data-p="m" aria-label="Round timer">${fmtT(tLeft())}</button>`;tickT()}
+  const mid=$(".duo:not(.quad) .mid");if(mid){const ms=mScore(),pip=i=>[0,1].map(j=>`<i class="${ms.w[i]>j?"on":""}"></i>`).join("");mid.innerHTML=`<button class="mm" data-a="mpop" data-v="match" data-p="m" aria-label="Match score, Player 1 ${ms.w[0]}, Player 2 ${ms.w[1]}"><span class="pips">${pip(1)}</span><span>${ms.over?"Over":"G"+gameNo()}</span><span class="pips">${pip(0)}</span></button><button data-a="mpop" data-v="log" data-p="m">Log</button><button data-a="mpop" data-v="7ph" data-p="m">7PH</button><button class="ic" data-a="mpop" data-v="dice" data-p="m" aria-label="Dice">${DIE}</button><button id="tmr" data-a="tmr" data-hold="timer" data-p="m" aria-label="Round timer. After time, tap to add a turn, hold for the timer menu">${fmtT(tLeft())}</button>`;tickT()}
   paint();
   document.querySelectorAll("[data-c]").forEach(b=>{
     const c=b.dataset.c;if(["select","start","undo","menu"].includes(c))return;
@@ -553,7 +553,7 @@ const rel=e=>{const h=holds[e.pointerId];if(!h)return;clearTimeout(h.t);h.b.clas
 addEventListener("pointerup",rel);addEventListener("pointercancel",rel);
 document.addEventListener("pointerdown",e=>{
   const b=e.target.closest("[data-hold]");lpFired=false;clearTimeout(lp);if(!b)return;
-  const P=b.dataset.p===""?null:+b.dataset.p,kind=b.dataset.hold;
+  const P=b.dataset.p===""?null:b.dataset.p==="m"?"m":+b.dataset.p,kind=b.dataset.hold;
   lp=setTimeout(()=>{lpFired=true;pops[pk(P)]=kind;popAt=Date.now();buzz();render()},500);
 },true);
 ["pointerup","pointercancel"].forEach(x=>addEventListener(x,()=>clearTimeout(lp)));
@@ -612,6 +612,7 @@ document.addEventListener("click",e=>{
   else if(a==="logc"){begin();S.log=[]}
   else if(a==="roll"){audio();const n=+ds.v,v=n===2?(Math.random()<.5?"Heads":"Tails"):1+Math.floor(Math.random()*n);mroll={lab:n===2?"Coin flip":"D"+n,v,txt:""};beep([[660,.05]]);buzz()}
   else if(a==="rolloff"){audio();let x,y;do{x=1+Math.floor(Math.random()*20);y=1+Math.floor(Math.random()*20)}while(x===y);const w=x>y?1:2;mroll={lab:"Who goes first",v:`${x} - ${y}`,txt:`P1 rolled ${x}, P2 rolled ${y}. Player ${w} chooses to play or draw.`};begin();logE({txt:`Roll-off: P1 ${x}, P2 ${y}. P${w} chooses`});beep([[523,.06],[784,.12]]);buzz()}
+  else if(a==="tmr"){if(tLeft()<=0){TM.xt=cl(TM.xt+1,0,5);saveT();buzz();beep([[660,.05]])}else{pops.m="timer";popAt=Date.now()}}
   else if(a==="ugo"){if(UP.run){UP.acc=uMs();UP.run=false}else{UP.run=true;UP.at=Date.now()}saveU()}
   else if(a==="urs"){UP={run:false,at:0,acc:0};saveU()}
   else if(a==="tgo"){audio();if(TM.run){TM.left=Math.max(0,TM.end-Date.now());TM.run=false}else{if(TM.left<=0)return;TM.run=true;TM.end=Date.now()+TM.left;TM.beeped=false}saveT()}
