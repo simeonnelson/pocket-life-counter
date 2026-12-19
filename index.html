@@ -154,7 +154,7 @@ button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .gl{font-weight:400;line-height:1.5}
 .card .cb button{font-size:12px}.card .rl{font-size:12px;text-align:left}.card .rl.on{background:var(--ink);color:var(--lcd)}
 .mid button.ic{display:grid;place-items:center;padding:0 9px}.mid button.ic svg{width:16px;height:16px}
-#tmr,#tup{min-width:58px;font-variant-numeric:tabular-nums}#tup.tr{background:#3d3f4a}#tmr{min-width:58px;font-variant-numeric:tabular-nums}#tmr.tr{background:#3d3f4a}#tmr.tw{background:#c8324f;animation:blink 1s steps(1) infinite}
+#tmr,#tup{min-width:58px;font-variant-numeric:tabular-nums}#tup.tr{background:#3d3f4a}#tmr{min-width:58px;font-variant-numeric:tabular-nums}#tmr.tr{background:#3d3f4a}#tmr.tw{background:#c8324f}#tmr.tw.tt{background:#3d3f4a}
 .card button:disabled{opacity:.4}
 #boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(180deg,#d8d4cc,#cdc9c1 40%,#bab6ae);transition:opacity .4s}
 #boot.out{opacity:0;pointer-events:none}
@@ -250,7 +250,7 @@ const tLeft=()=>TM.run?TM.end-Date.now():TM.left;
 const fmtT=ms=>{if(ms<=0)return"Time";const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}return actx}
 function beep(notes){const a=actx;if(!a)return;let t0=a.currentTime;notes.forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.06,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d);t0+=d+.04})}
-function tickT(){const ms=tLeft(),el=$("#tmr");if(el){el.textContent=fmtT(ms);el.classList.toggle("tw",ms<=0);el.classList.toggle("tr",TM.run&&ms>0)}const big=$("#tbig");if(big)big.textContent=fmtT(ms);
+function tickT(){const ms=tLeft(),el=$("#tmr");if(el){const ph=ms<=0&&Math.floor(Date.now()/1000)%2;el.textContent=ph?`T${TM.xt} of 5`:fmtT(ms);el.classList.toggle("tt",!!ph);el.classList.toggle("tw",ms<=0);el.classList.toggle("tr",TM.run&&ms>0)}const big=$("#tbig");if(big)big.textContent=fmtT(ms);
   if(TM.run&&ms<=0&&!TM.beeped){TM.beeped=true;saveT();beep([[880,.15],[880,.15],[1320,.4]]);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}render()}}
 function autoT(force){if(force){TM.left=TM.len;TM.xt=0;TM.run=false}if(!TM.run&&TM.left===TM.len){TM.run=true;TM.end=Date.now()+TM.len;TM.beeped=false;saveT()}}
 autoT();
