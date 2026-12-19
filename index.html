@@ -228,7 +228,7 @@ function autoT(force){if(force){TM.left=TM.len;TM.xt=0;TM.run=false}if(!TM.run&&
 autoT();
 setInterval(tickT,1000);
 const togCol=(arr,v)=>{if(v==="C")return["C"];let c=arr.filter(x=>x!=="C");c=c.includes(v)?c.filter(x=>x!==v):[...c,v];c.sort((x,y)=>MANA.indexOf(x)-MANA.indexOf(y));return c.length?c:["C"]};
-const def=()=>({mode:2,m3:1,mon:null,ini:null,storm:0,goyf:[],match:[],log:[],php:[],phrl:false,fmt:40,life:40,poison:0,cmd:[0,0,0],auto:true,cols:["C"],cyc:30,mana:{W:0,U:0,B:0,R:0,G:0,C:0},tok:[],tab:"life",sel:{life:"life",mana:"m:C",tokens:null,dice:"d:20"},dice:[],duo:[pl(0),pl(1)]});
+const def=()=>({mode:2,m3:1,m4:1,mon:null,ini:null,storm:0,goyf:[],match:[],log:[],php:[],phrl:false,fmt:20,life:20,poison:0,cmd:[0,0,0],auto:true,cols:["C"],cyc:30,mana:{W:0,U:0,B:0,R:0,G:0,C:0},tok:[],tab:"life",sel:{life:"life",mana:"m:C",tokens:null,dice:"d:20"},dice:[],duo:[pl(0,20),pl(1,20)]});
 const $=s=>document.querySelector(s);
 const app=$("#app");
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -286,7 +286,7 @@ const segB=(o,v,lab,on)=>`<button class="${on?"on":""}" data-o="${o}" data-v="${
 const warn=(life,poison,cmd)=>life<=0?"Defeated":poison>=10?"Poisoned":S.fmt===40&&cmd>=21?"Cmd 21":"";
 
 const views={
-  life:()=>{const w=warn(S.life,S.poison,Math.max(...S.cmd));return `<div class="hd"><span>${S.fmt===40?"Commander":"60 card"}</span>${w?`<span class="warn">${w}</span>`:'<span class="dim">Pad ◄► life ±1 · ▲▼ ±5</span>'}</div>
+  life:()=>{const w=warn(S.life,S.poison,Math.max(...S.cmd));return `<div class="hd"><span>${S.fmt===40?"Commander":"7PH"}</span>${w?`<span class="warn">${w}</span>`:'<span class="dim">Pad ◄► life ±1 · ▲▼ ±5</span>'}</div>
     ${cnt("life","Life",S.life,"big")}
     <div class="row">${cnt("poison","Poison",S.poison)}${S.fmt===40?S.cmd.map((v,i)=>cnt("cmd"+i,"Cmd "+(i+1),v)).join(""):""}</div>`},
   mana:()=>`<div class="hd"><span>Mana pool</span><span class="dim">Total ${MANA.reduce((a,c)=>a+S.mana[c],0)}</span></div>
@@ -306,7 +306,7 @@ const views={
     <div class="hist">${S.dice.length?"Last: "+S.dice.join("  "):"&nbsp;"}</div></div>`,
   set:()=>`<div class="set">
     <div class="opt"><span>Players</span><div class="seg">${segB("mode",1,"1 player",S.mode===1)}${segB("mode",2,"2 players",S.mode===2)}</div></div>
-    <div class="opt"><span>Format <small>${pristine()?"":"· applies on new game"}</small></span><div class="seg">${segB("fmt",40,"Commander 40",S.fmt===40)}${segB("fmt",20,"60 card 20",S.fmt===20)}</div></div>
+    <div class="opt"><span>Format <small>${pristine()?"":"· applies on new game"}</small></span><div class="seg">${segB("fmt",40,"Commander 40",S.fmt===40)}${segB("fmt",20,"7PH 20",S.fmt===20)}</div></div>
     <div class="opt"><span>Commander damage also takes life</span><div class="seg">${segB("auto",1,"On",S.auto)}${segB("auto",0,"Off",!S.auto)}</div></div>
     <div class="opt"><span>Deck colours</span><div class="seg">${MANA.map(c=>segB("col",c,c,S.cols.includes(c))).join("")}</div></div>
     <div class="opt"><span>Colour cycle speed <small>${S.cols.length>1?"":"· for 2+ colours"}</small></span><div class="seg">${CYC.map(([s,l])=>segB("cyc",s,l,S.cyc===s)).join("")}</div></div>
@@ -358,7 +358,7 @@ function popHTML(p){
   if(p==="m")return mPop(t);
   const c=colNow(p),st=`style="--lcd:${c[0]};--ink:${c[1]}"`,dp=`data-p="${p??""}"`;
   if(t==="menu")return `<div class="card" ${st} role="dialog" aria-label="Menu"><div class="ch"><span>Menu</span><button data-a="popx" ${dp}>Close</button></div>
-    <div class="ml"><button data-a="fmt" ${dp}>Format: ${S.fmt===40?"Commander 40":"60 card 20"}</button><button data-a="new" ${dp}>${conf?"Tap again to reset":"New game"}</button><button data-a="mode1" ${dp}>Switch to 1 player</button></div>
+    <div class="ml"><button data-a="fmt" ${dp}>Format: ${S.fmt===40?"Commander 40":"7PH 20"}</button><button data-a="new" ${dp}>${conf?"Tap again to reset":"New game"}</button><button data-a="mode1" ${dp}>Switch to 1 player</button></div>
     <div class="ht">${pristine()?"":"A format change applies on the next new game."}</div></div>`;
   if(t==="storm")return `<div class="card" ${st} role="dialog" aria-label="Storm count"><div class="ch"><span>Storm count</span><button data-a="popx" ${dp}>Done</button></div>
     <div class="bn">${S.storm}</div><div class="ht">Spells cast this turn, by everyone.</div>
@@ -426,7 +426,7 @@ function setCycle(){clearInterval(cycT);ci=0;paint();if(S.mode===1?S.cols.length
 
 function newGame(quiet){
   if(!quiet)begin();const f=S.fmt;
-  S=norm({mode:S.mode,fmt:f,life:f,auto:S.auto,cols:S.cols,cyc:S.cyc,dice:S.dice,tab:"life",duo:[pl(0,f,S.duo[0].cols),pl(1,f,S.duo[1].cols)],m3:1,match:S.match,log:S.log,php:S.php,phrl:S.phrl});pops={};
+  S=norm({mode:S.mode,fmt:f,life:f,auto:S.auto,cols:S.cols,cyc:S.cyc,dice:S.dice,tab:"life",duo:[pl(0,f,S.duo[0].cols),pl(1,f,S.duo[1].cols)],m3:1,m4:1,match:S.match,log:S.log,php:S.php,phrl:S.phrl});pops={};
   if(!quiet)logE({txt:"New game"});
   D={};pick=false;save();
 }
@@ -553,7 +553,7 @@ document.addEventListener("click",e=>{
   else if(a==="fmt"){begin();const n=S.fmt===40?20:40;if(pristine()){S.life=n;S.duo.forEach(q=>q.life=n)}S.fmt=n}
   else if(a==="undo")return doUndo();
   else if(a==="new"){
-    if(conf){conf=false;clearTimeout(confT);newGame();setCycle()}
+    if(conf){conf=false;clearTimeout(confT);newGame();autoT(true);tickT();setCycle()}
     else{conf=true;clearTimeout(confT);confT=setTimeout(()=>{conf=false;render()},3000)}
   }
   save();render();
@@ -573,7 +573,7 @@ addEventListener("keydown",e=>{
 function start(d){
   let s=d&&typeof d.life==="number"?d:null;
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
-  S=norm(s);if(!(s&&s.m3)){S.mode=2;S.m3=1}
+  S=norm(s);if(!(s&&s.m3)){S.mode=2;S.m3=1}if(!(s&&s.m4)){S.m4=1;if(S.fmt!==20){const pr=pristine();S.fmt=20;if(pr){S.life=20;S.duo.forEach(q=>q.life=20)}}}
   window.claude?.hot?.snapshot?.(()=>S);
   shell();
 }
