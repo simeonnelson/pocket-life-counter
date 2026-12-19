@@ -646,7 +646,7 @@ addEventListener("keydown",e=>{
 function start(d){
   let s=d&&typeof d.life==="number"?d:null;
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
-  S=norm(s);if(!(s&&s.m3)){S.mode=2;S.m3=1}if(!(s&&s.m4)){S.m4=1;if(S.fmt!==20){const pr=pristine();S.fmt=20;if(pr){S.life=20;S.duo.forEach(q=>q.life=20)}}}
+  S=norm(s);S.m3=1;S.m4=1;S.mode=2;if(S.fmt!==20&&pristine()){S.fmt=20;S.life=20;S.duo.forEach(q=>q.life=20)}
   window.claude?.hot?.snapshot?.(()=>S);
   shell();
 }
